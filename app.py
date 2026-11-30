@@ -1,29 +1,14 @@
+import html
+import unicodedata
 from pathlib import Path
-
-IMG_DIR = Path(__file__).parent / "images"
 
 import streamlit as st
 
-st.set_page_config(page_title="Structure moléculaire", layout="centered")
-st.set_page_config(page_title="Index des polymères", layout="centered")
+IMG_DIR = Path(__file__).parent / "images"
+EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 
-# Supprimer l'encadré rouge par défaut sur le champ de saisie
-st.markdown("""
-    <style>
-    div[data-testid="stTextInput"] > div > input {
-        border: 1px solid #ccc !important;
-        border-radius: 5px;
-    }
-
-    div[data-testid="stTextInput"] > div > input:focus {
-        border: 1px solid #ccc !important;
-        outline: none !important;
-        box-shadow: none !important;
-    }
-    </style>
-""", unsafe_allow_html=True)
-
-st.title("🔍 Recherche d'acronymes de polymères")
+# Un seul appel à set_page_config, et en première commande Streamlit
+st.set_page_config(page_title="Index des polymères", page_icon="🧪", layout="wide")
 
 # Dictionnaire complet des acronymes
 polymer_data = {
@@ -113,25 +98,228 @@ polymer_data = {
     # ajouter les autres ici ...
 }
 
-# Champ de saisie
-acronym = st.text_input("Entrez un acronyme de polymère (ex : PET, PVC, PMMA)").upper()
-# Appliquer encadrement vert uniquement si reconnu
-if acronym and acronym in polymer_data:
-    st.markdown("""
-        <style>
-        div[data-testid="stTextInputRootElement"] > div > input {
-            border: 2px solid #28a745;
-            border-radius: 5px;
-        }
-        div[data-testid="stTextInputRootElement"] > div > input:focus {
-            border: 2px solid #28a745;
-            border-radius: 5px;
-        }
-        </style>
-    """, unsafe_allow_html=True)
 
-# Affichage des résultats
-EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
+# ---------------------------------------------------------------------------
+# Familles : libellé et couleur de chaque type de polymère
+# ---------------------------------------------------------------------------
+FAMILLES = {
+    "amorphe": {"libelle": "Thermoplastiques amorphes", "couleur": "#3B7BD8"},
+    "semi": {"libelle": "Thermoplastiques semi-cristallins", "couleur": "#D9951A"},
+    "thermodur": {"libelle": "Thermodurcissables", "couleur": "#D4503F"},
+    "mixte": {"libelle": "Mélanges et TPE", "couleur": "#8B5CD6"},
+    "autre": {"libelle": "Monomères et durcisseurs", "couleur": "#7B8794"},
+}
+
+# Polymères proposés en un clic sous le champ de recherche
+COURANTS = ["PE", "PP", "PVC", "PET", "PS", "PMMA", "PC", "ABS", "POM", "PTFE", "PEEK", "PDMS"]
+
+# (mot cherché dans le type, terme affiché, définition)
+DEFINITIONS = [
+    ("thermoplastique", "Thermoplastique",
+     "se ramollit à la chaleur, on peut le refondre et le remettre en forme."),
+    ("thermodurcissable", "Thermodurcissable",
+     "ses chaînes sont réticulées, il ne fond pas et ne peut plus être remis en forme une fois durci."),
+    ("amorphe", "Amorphe",
+     "chaînes enchevêtrées sans ordre à longue distance, souvent transparent."),
+    ("semi-cristallin", "Semi-cristallin",
+     "zones ordonnées noyées dans une phase amorphe, généralement opaque et plus résistant aux solvants."),
+]
+
+
+def famille(type_txt):
+    """Range le champ "type" dans l'une des familles ci-dessus."""
+    t = type_txt.lower()
+    if not t:
+        return None
+    if t.startswith("non applicable"):
+        return "autre"
+    if "thermodurcissable" in t:
+        return "thermodur"
+    if "/" in t:
+        return "mixte"
+    return "semi" if "semi-cristallin" in t else "amorphe"
+
+
+def normaliser(texte):
+    """Minuscules sans accents, pour que « polyethylene » trouve « polyéthylène »."""
+    sans_accents = unicodedata.normalize("NFD", texte)
+    return "".join(c for c in sans_accents if unicodedata.category(c) != "Mn").lower()
+
+
+# "msma" doit retrouver la clé "mSMA", etc.
+INDEX_CASSE = {cle.upper(): cle for cle in polymer_data}
+
+COMPTES = {k: 0 for k in FAMILLES}
+for _v in polymer_data.values():
+    _f = famille(_v.get("type", ""))
+    if _f:
+        COMPTES[_f] += 1
+
+# ---------------------------------------------------------------------------
+# Styles (couleurs en rgba pour rester lisibles en thème clair comme sombre)
+# ---------------------------------------------------------------------------
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap');
+
+:root {
+    --accent: #0F8B8D;
+    --trait: rgba(128, 128, 128, .30);
+    --fond-doux: rgba(128, 128, 128, .07);
+    --titres: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+}
+
+.block-container, [data-testid="stMainBlockContainer"] {
+    max-width: 960px !important;
+    padding-top: 2.4rem !important;
+}
+
+/* En-tête */
+.hero-titre {
+    font-family: var(--titres);
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0 0 .6rem;
+}
+.hero-texte {
+    max-width: 36rem;
+    font-size: 1.1rem;
+    opacity: .75;
+    margin: 0 0 1.1rem;
+}
+.hero-chaine { display: block; width: 100%; max-width: 616px; height: auto; margin: 0 0 1.4rem; }
+.hero-chaine .chaine { stroke: currentColor; opacity: .35; }
+.hero-chaine path.motif { stroke: var(--accent); }
+.hero-chaine text.motif { fill: var(--accent); }
+
+/* Champ de recherche */
+div[data-testid="stTextInput"] div[data-baseweb="input"] {
+    border: 1.5px solid var(--trait) !important;
+    border-radius: 12px !important;
+}
+div[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(15, 139, 141, .22) !important;
+}
+div[data-testid="stTextInput"] input {
+    font-size: 1.15rem !important;
+    padding: .85rem 1rem !important;
+}
+
+/* Petites étiquettes de section */
+.etiquette { font-weight: 600; font-size: .9rem; opacity: .7; margin: .3rem 0 .2rem; }
+
+/* Fiche d'un polymère */
+.fiche {
+    border: 1px solid var(--trait);
+    border-radius: 16px;
+    background: var(--fond-doux);
+    padding: 1.5rem 1.8rem 1.4rem;
+    margin: 1.4rem 0 1rem;
+}
+.fiche-acro {
+    font-family: var(--titres);
+    font-size: clamp(2.8rem, 9vw, 4.8rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    overflow-wrap: anywhere;
+}
+.fiche-nom { font-size: 1.25rem; opacity: .8; margin: .5rem 0 1rem; }
+.pastille-type {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .3rem .85rem;
+    border: 1.5px solid var(--c);
+    border-radius: 999px;
+    background: rgba(128, 128, 128, .08);
+    background: color-mix(in srgb, var(--c) 14%, transparent);
+    font-weight: 600;
+    font-size: .95rem;
+}
+.pastille-type::before {
+    content: "";
+    width: .6rem;
+    height: .6rem;
+    border-radius: 50%;
+    background: var(--c);
+}
+.fiche-defs { margin-top: 1.1rem; padding-top: .9rem; border-top: 1px solid var(--trait); }
+.fiche-def { font-size: .93rem; opacity: .78; margin-top: .35rem; max-width: 44rem; }
+
+/* Formule */
+div[data-testid="stLatex"] {
+    border: 1px solid var(--trait);
+    border-radius: 10px;
+    padding: 1.2rem .8rem;
+    text-align: center;
+    font-size: 1.5rem;
+    overflow-x: auto;
+}
+
+/* Répartition de l'index (page d'accueil) */
+.repartition { margin: 1.6rem 0 .6rem; }
+.repartition-barre { display: flex; gap: 3px; height: 12px; border-radius: 6px; overflow: hidden; margin-top: .5rem; }
+.repartition-barre span { display: block; }
+.repartition-legende { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-top: .7rem; font-size: .88rem; }
+.repartition-legende span::before {
+    content: "";
+    display: inline-block;
+    width: .7rem;
+    height: .7rem;
+    border-radius: 3px;
+    background: var(--c);
+    margin-right: .45rem;
+    vertical-align: -1px;
+}
+.repartition-legende b { margin-left: .35rem; }
+</style>
+""", unsafe_allow_html=True)
+
+# ---------------------------------------------------------------------------
+# En-tête : une chaîne de polymère, avec son motif répété entre crochets
+# ---------------------------------------------------------------------------
+points = " ".join(f"{28 * i},{42 if i % 2 == 0 else 18}" for i in range(23))
+st.markdown(f"""
+<div class="hero-titre" role="heading" aria-level="1">Index des polymères</div>
+<div class="hero-texte">Tapez un acronyme ou un nom pour afficher le type du polymère, sa formule et sa structure.</div>
+<svg class="hero-chaine" viewBox="0 0 616 60" aria-hidden="true">
+<polyline class="chaine" points="{points}" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="motif" d="M274 4H266V56H274M342 4H350V56H342" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="motif" x="357" y="57" font-size="20" font-style="italic">n</text>
+</svg>
+""", unsafe_allow_html=True)
+
+# ---------------------------------------------------------------------------
+# Fonctions utilitaires
+# ---------------------------------------------------------------------------
+
+
+def aller_a(acronyme):
+    """Remplit le champ de recherche (appelé depuis un clic sur une puce)."""
+    st.session_state["recherche"] = acronyme
+
+
+def choisir(cle_widget):
+    choix = st.session_state.get(cle_widget)
+    if choix:
+        aller_a(choix)
+    # on vide la sélection pour que la puce ne reste pas "allumée"
+    st.session_state[cle_widget] = None if hasattr(st, "pills") else ""
+
+
+def puces(options, cle_widget):
+    """Puces cliquables (st.pills, Streamlit >= 1.40) ou, à défaut, liste déroulante."""
+    if hasattr(st, "pills"):
+        st.pills("Choisir un polymère", options, key=cle_widget,
+                 label_visibility="collapsed", on_change=choisir, args=(cle_widget,))
+    else:
+        st.selectbox("Choisir un polymère", [""] + list(options), key=cle_widget,
+                     label_visibility="collapsed", on_change=choisir, args=(cle_widget,))
+
 
 def trouver_image(acronyme):
     """Cherche images/<ACRONYME>.<ext> sans tenir compte de la casse."""
@@ -142,29 +330,138 @@ def trouver_image(acronyme):
                 return f
     return None
 
-if acronym:
-    if acronym in polymer_data:
-        data = polymer_data[acronym]
 
-        st.subheader("Nom complet")
-        st.write(data["nom"])
-        st.subheader("Type de polymère")
-        st.write(data.get("type", "non renseigné"))
-        st.subheader("Formule chimique")
-        st.latex(data["formule"])
+def definitions(type_txt):
+    t = type_txt.lower()
+    if t.startswith("non applicable"):
+        return ['<div class="fiche-def"><b>Non applicable</b> : ce composé n’est pas un polymère, '
+                'c’est une molécule utilisée pour fabriquer des polyuréthanes.</div>']
+    return [f'<div class="fiche-def"><b>{terme}</b> : {texte}</div>'
+            for mot, terme, texte in DEFINITIONS if mot in t]
 
-        img_path = trouver_image(acronym)
 
-        if img_path:
-            st.image(str(img_path), caption=f"Structure de {data['nom']}",
-                     use_container_width=True)
-        elif "image_url" in data:
-            st.image(data["image_url"], caption=f"Structure de {data['nom']}",
-                     use_container_width=True)
+def afficher_repartition():
+    total = sum(COMPTES.values())
+    segments, legende = [], []
+    for cle, n in COMPTES.items():
+        if not n:
+            continue
+        info = FAMILLES[cle]
+        segments.append(f'<span style="flex:{n};background:{info["couleur"]}"></span>')
+        legende.append(f'<span style="--c:{info["couleur"]}">{info["libelle"]}<b>{n}</b></span>')
+    titre = f"{total} polymères dans l'index, par type"
+    barre = "".join(segments)
+    leg = "".join(legende)
+    st.markdown(
+        '<div class="repartition">'
+        f'<div class="etiquette">{titre}</div>'
+        f'<div class="repartition-barre">{barre}</div>'
+        f'<div class="repartition-legende">{leg}</div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
 
-        # --- DIAGNOSTIC TEMPORAIRE : à supprimer ensuite ---
+
+def afficher_fiche(cle):
+    data = polymer_data[cle]
+    type_txt = data.get("type", "")
+    fam = famille(type_txt)
+
+    morceaux = [
+        f'<div class="fiche-acro">{html.escape(cle)}</div>',
+        f'<div class="fiche-nom">{html.escape(data["nom"])}</div>',
+    ]
+    if fam:
+        couleur = FAMILLES[fam]["couleur"]
+        libelle = html.escape(type_txt[0].upper() + type_txt[1:])
+        morceaux.append(f'<span class="pastille-type" style="--c:{couleur}">{libelle}</span>')
+        defs = definitions(type_txt)
+        if defs:
+            morceaux.append('<div class="fiche-defs">' + "".join(defs) + "</div>")
+    st.markdown('<div class="fiche">' + "".join(morceaux) + "</div>", unsafe_allow_html=True)
+
+    # Formule (à gauche) et structure (à droite, si une image existe)
+    img_path = trouver_image(cle)
+    src = str(img_path) if img_path else data.get("image_url")
+    gauche, droite = st.columns([3, 2]) if src else (st.container(), None)
+
+    with gauche:
+        etiquette = "Formule brute" if fam == "autre" else "Formule du motif répété"
+        st.markdown(f'<div class="etiquette">{etiquette}</div>', unsafe_allow_html=True)
+        if data["formule"] == "variable":
+            st.info("La formule varie selon le grade ou la composition.")
+        else:
+            st.latex(data["formule"])
+    if droite is not None:
+        with droite:
+            st.image(src, caption=f"Structure de {data['nom']}", use_container_width=True)
+
+
+def diagnostic_images():
+    # --- DIAGNOSTIC TEMPORAIRE : à supprimer ensuite ---
+    with st.expander("Diagnostic des images (temporaire)"):
         st.write("Dossier cherché :", str(IMG_DIR), "| existe :", IMG_DIR.is_dir())
         if IMG_DIR.is_dir():
             st.write("Fichiers trouvés :", sorted(p.name for p in IMG_DIR.iterdir()))
-    else:
+
+
+# ---------------------------------------------------------------------------
+# Page
+# ---------------------------------------------------------------------------
+requete = st.text_input(
+    "Rechercher un polymère",
+    key="recherche",
+    placeholder="Acronyme ou nom : PET, PMMA, polystyrène…",
+    label_visibility="collapsed",
+)
+saisie = requete.strip()
+cle = INDEX_CASSE.get(saisie.upper())
+
+# Contour de la couleur d'accent quand l'acronyme est reconnu
+if cle:
+    st.markdown(
+        "<style>div[data-testid='stTextInput'] div[data-baseweb='input']"
+        "{border-color: var(--accent) !important;}</style>",
+        unsafe_allow_html=True,
+    )
+
+st.markdown('<div class="etiquette">Essayez avec</div>', unsafe_allow_html=True)
+puces([a for a in COURANTS if a in polymer_data], "courants")
+
+if cle:
+    afficher_fiche(cle)
+elif saisie:
+    q = normaliser(saisie)
+    proches = [k for k, v in polymer_data.items()
+               if q in normaliser(k) or q in normaliser(v["nom"])]
+    st.warning(f"Aucun acronyme « {saisie} » dans l'index. Essayez un autre ou parcourez la liste.")
+    if proches:
+        st.markdown('<div class="etiquette">Résultats proches</div>', unsafe_allow_html=True)
+        puces(proches[:15], "proches")
+        if len(proches) > 15:
+            st.caption(f"{len(proches)} résultats : précisez votre recherche pour affiner.")
+else:
+    afficher_repartition()
+
+with st.expander("Parcourir tous les polymères", expanded=not saisie):
+    choix_famille = st.radio(
+        "Filtrer par type",
+        ["tous"] + [k for k in FAMILLES if COMPTES[k]],
+        horizontal=True,
+        key="filtre_famille",
+        label_visibility="collapsed",
+        format_func=lambda k: (f"Tous ({len(polymer_data)})" if k == "tous"
+                               else f'{FAMILLES[k]["libelle"]} ({COMPTES[k]})'),
+    )
+    acronymes = sorted(
+        (k for k, v in polymer_data.items()
+         if choix_famille == "tous" or famille(v.get("type", "")) == choix_famille),
+        key=str.upper,
+    )
+    puces(acronymes, "parcourir")
+
+if cle:
+    diagnostic_images()
+
+st.caption("Les types indiqués valent pour les grades courants : ils peuvent changer selon le grade et la mise en œuvre.")
         st.error("Acronyme non trouvé. Essayez un autre.")
