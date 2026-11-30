@@ -109,6 +109,7 @@ polymer_data = {
     "PIB": {"nom": "Poly(isobutylène)", "formule": r"(C_{4}H_{8})_{n}"},
     "PEG": {"nom": "Poly(éthylène glycol)", "formule": r"(C_{2}H_{4}O)_{n}"},
     "PEO": {"nom": "Poly(oxyde d'éthylène)", "formule": r"(C_{2}H_{4}O)_{n}"},
+    "PVDF-HFP": { "nom": "Poly(vinylidène fluorure-co-hexafluoropropylène)", "formule": r"[(CH_{2}CF_{2})-(C_{3}HF_{5})]_{n}"},
       
     # ajouter les autres ici ...
 }
