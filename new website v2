@@ -464,3 +464,5 @@ if cle:
     diagnostic_images()
 
 st.caption("Les types indiqués valent pour les grades courants : ils peuvent changer selon le grade et la mise en œuvre.")
+st.error("Acronyme non trouvé. Essayez un autre.")
+st.caption("Les types indiqués valent pour les grades courants : ils peuvent changer selon le grade et la mise en œuvre.")
