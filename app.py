@@ -458,8 +458,8 @@ THERMIQUE = {
 
 
 FAMILLES = {
-    "amorphe": {"libelle": "Thermoplastiques amorphes dans des conditions standard (sans trempe subie)", "couleur": "#3B7BD8"},
-    "semi": {"libelle": "Thermoplastiques semi-cristallins dans des conditions standard (sans trempe subie)", "couleur": "#D9951A"},
+    "amorphe": {"libelle": "Thermoplastiques amorphes", "couleur": "#3B7BD8"},
+    "semi": {"libelle": "Thermoplastiques semi-cristallins, "couleur": "#D9951A"},
     "thermodur": {"libelle": "Thermodurcissables", "couleur": "#D4503F"},
     "mixte": {"libelle": "Mélanges et TPE", "couleur": "#8B5CD6"},
     "autre": {"libelle": "Monomères et durcisseurs", "couleur": "#7B8794"},
@@ -889,10 +889,11 @@ def afficher_fiche(cle):
         f'<div class="fiche-acro">{html.escape(cle)}</div>',
         f'<div class="fiche-nom">{html.escape(data["nom"])}</div>',
     ]
-    if fam:
-        couleur = FAMILLES[fam]["couleur"]
-        libelle = html.escape(type_txt[0].upper() + type_txt[1:])
-        morceaux.append(f'<span class="pastille-type" style="--c:{couleur}">{libelle}</span>')
+if fam:
+    couleur = FAMILLES[fam]["couleur"]
+    libelle_base = type_txt[0].upper() + type_txt[1:]
+    libelle = html.escape(f"{libelle_base} — dans les conditions standard")
+    morceaux.append(f'<span class="pastille-type" style="--c:{couleur}">{libelle}</span>')
         defs = definitions(type_txt)
         if defs:
             morceaux.append('<div class="fiche-defs">' + "".join(defs) + "</div>")
