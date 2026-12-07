@@ -208,21 +208,6 @@ STRUCTURES = {
     "PEO": "*CCO*",
     "PVDF-HFP": {"fluorure de vinylidène": VDF, "hexafluoropropylène": HFP},
 }
-# Pas de structure unique pour TPI (dépend du grade) : aucune image n'est affichée.
-
-
-# ---------------------------------------------------------------------------
-# Comportement thermique : Tg, Tf, vapeurs émises à chaud et nocivité
-#   tg      : transition vitreuse (°C)             tf : fusion, ou écoulement pour certains amorphes (°C)
-#   debut   : température (°C) à partir de laquelle des vapeurs notables apparaissent à l'air
-#   Format des valeurs : "105 | remarque" (la remarque est affichée en plus petit) ; None = sans objet.
-#   niveau  : 1 = irritantes, 2 = toxiques, 3 = très dangereuses (échelle indicative, voir l'aide de la page)
-#   a_tg    : cas où quelque chose s'échappe déjà au voisinage de la Tg (exceptions)
-# Sources : base INRS « Plastiques, risque et analyse thermique » et note ND 2097 (INRS) pour les produits de
-# dégradation ; valeurs usuelles de la littérature pour le reste ("estimation" = peu documenté).
-# Toutes ces valeurs varient avec le grade, les additifs, l'atmosphère et la vitesse de chauffe.
-# ---------------------------------------------------------------------------
-
 
 def _t(tg, tf, debut, vapeurs, niveau, effets, a_tg=None):
     return {"tg": tg, "tf": tf, "debut": debut, "vapeurs": vapeurs, "niveau": niveau,
@@ -472,12 +457,9 @@ THERMIQUE = {
 }
 
 
-# ---------------------------------------------------------------------------
-# Familles : libellé et couleur de chaque type de polymère
-# ---------------------------------------------------------------------------
 FAMILLES = {
-    "amorphe": {"libelle": "Thermoplastiques amorphes", "couleur": "#3B7BD8"},
-    "semi": {"libelle": "Thermoplastiques semi-cristallins", "couleur": "#D9951A"},
+    "amorphe": {"libelle": "Thermoplastiques amorphes dans des conditions standard (sans trempe subie)", "couleur": "#3B7BD8"},
+    "semi": {"libelle": "Thermoplastiques semi-cristallins dans des conditions standard (sans trempe subie)", "couleur": "#D9951A"},
     "thermodur": {"libelle": "Thermodurcissables", "couleur": "#D4503F"},
     "mixte": {"libelle": "Mélanges et TPE", "couleur": "#8B5CD6"},
     "autre": {"libelle": "Monomères et durcisseurs", "couleur": "#7B8794"},
@@ -486,7 +468,6 @@ FAMILLES = {
 # Polymères proposés en un clic sous le champ de recherche
 COURANTS = ["PE", "PP", "PVC", "PET", "PS", "PMMA", "PC", "ABS", "POM", "PTFE", "PEEK", "PDMS"]
 
-# (mot cherché dans le type, terme affiché, définition)
 DEFINITIONS = [
     ("thermoplastique", "Thermoplastique",
      "se ramollit à la chaleur, on peut le refondre et le remettre en forme."),
@@ -528,9 +509,7 @@ for _v in polymer_data.values():
     if _f:
         COMPTES[_f] += 1
 
-# ---------------------------------------------------------------------------
-# Styles (couleurs en rgba pour rester lisibles en thème clair comme sombre)
-# ---------------------------------------------------------------------------
+# Styles
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap');
