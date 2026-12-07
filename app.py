@@ -550,7 +550,7 @@ st.markdown("""
     opacity: .75;
     margin: 0 0 0.1rem;
 }
-.hero-chaine { display: block; width: 100%; max-width: 616px; height: auto; margin: 0 0 0.35rem; }
+.hero-chaine { display: block; width: 100%; max-width: 616px; height: auto; margin: 0 0 1.5rem; }
 .hero-chaine .chaine { stroke: currentColor; opacity: .35; }
 .hero-chaine path.motif { stroke: var(--accent); }
 .hero-chaine text.motif { fill: var(--accent); }
