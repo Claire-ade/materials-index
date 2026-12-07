@@ -12,9 +12,18 @@ EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 # Un seul appel à set_page_config, et en première commande Streamlit
 st.set_page_config(page_title="Index des polymères", page_icon="🧪", layout="wide")
 
+if "langue" not in st.session_state:
+    st.session_state.langue = "fr"
+langue = st.session_state.langue
+
+def changer_langue():
+    st.session_state.langue = (
+        "en" if st.session_state.langue == "fr" else "fr"
+    )
+
 # Dictionnaire complet des acronymes
 polymer_data = {
-    "ABS": {"nom": "Acrylonitrile Butadiène Styrène", "formule": r"(C_8H_8 \cdot C_4H_6 \cdot C_3H_3N)_n", "type": "thermoplastique amorphe"},
+    "ABS": {"nom": "Acrylonitrile Butadiène Styrène","nom_en": "Acrylonitrile Butadiene Styrene", "formule": r"(C_8H_8 \cdot C_4H_6 \cdot C_3H_3N)_n", "type": "thermoplastique amorphe"},
     "PTFE": {"nom": "Polytétrafluoroéthylène (Téflon)", "formule": r"(C_2F_4)_n", "type": "thermoplastique semi-cristallin"},
     "PBT": {"nom": "Polybutylène téréphtalate", "formule": r"(C_{12}H_{12}O_4)_n", "type": "thermoplastique semi-cristallin"},
     "PMMA": {"nom": "Polyméthacrylate de méthyle", "formule": r"(C_5O_2H_8)_n", "type": "thermoplastique amorphe"},
@@ -509,6 +518,15 @@ for _v in polymer_data.values():
     if _f:
         COMPTES[_f] += 1
 
+colonne_espace, colonne_langue = st.columns([5, 1])
+
+with colonne_langue:
+    st.button(
+        "🇬🇧 English" if langue == "fr" else "🇫🇷 Français",
+        on_click=changer_langue,
+        use_container_width=True,
+    )
+
 # Styles
 st.markdown("""
 <style>
@@ -655,22 +673,24 @@ div[data-testid="stLatex"] {
 # ---------------------------------------------------------------------------
 # En-tête : une chaîne de polymère, avec son motif répété entre crochets
 # ---------------------------------------------------------------------------
-points = " ".join(f"{28 * i},{42 if i % 2 == 0 else 18}" for i in range(23))
-st.markdown(f"""
-<div class="hero-titre" role="heading" aria-level="1">Index des polymères</div>
-<div class="hero-texte">Tapez un acronyme ou un nom pour afficher le type du polymère, sa formule et sa structure.</div>
-<svg class="hero-chaine" viewBox="0 0 616 60" aria-hidden="true">
-<polyline class="chaine" points="{points}" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<path class="motif" d="M274 4H266V56H274M342 4H350V56H342" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="motif" x="357" y="57" font-size="20" font-style="italic">n</text>
-</svg>
-""", unsafe_allow_html=True)
+titre = "Index des polymères" if langue == "fr" else "Polymer Index"
+intro = (
+    "Tapez un acronyme ou un nom pour afficher le type du polymère, sa formule et sa structure."
+    if langue == "fr"
+    else "Enter an acronym or name to view the polymer type, formula, and structure."
+)
+st.markdown(
+    f"""
+    <div class="hero-titre" role="heading" aria-level="1">{titre}</div>
+    <div class="hero-texte">{intro}</div>
+    <svg class="hero-chaine"...>
+    ...
+    </svg>
+    """,
+    unsafe_allow_html=True,
+)
 
-# ---------------------------------------------------------------------------
 # Fonctions utilitaires
-# ---------------------------------------------------------------------------
-
-
 def aller_a(acronyme):
     """Remplit le champ de recherche (appelé depuis un clic sur une puce)."""
     st.session_state["recherche"] = acronyme
@@ -882,12 +902,13 @@ def afficher_thermique(cle, fam):
 
 def afficher_fiche(cle):
     data = polymer_data[cle]
+    nom = data["nom_en"] if langue == "en" else data["nom"]
     type_txt = data.get("type", "")
     fam = famille(type_txt)
 
     morceaux = [
         f'<div class="fiche-acro">{html.escape(cle)}</div>',
-        f'<div class="fiche-nom">{html.escape(data["nom"])}</div>',
+        f'<div class="fiche-nom">{html.escape(nom)}</div>',
     ]
     if fam:
         couleur = FAMILLES[fam]["couleur"]
@@ -941,10 +962,7 @@ def diagnostic_images():
         if IMG_DIR.is_dir():
             st.write("Fichiers trouvés :", sorted(p.name for p in IMG_DIR.iterdir()))
 
-
-# ---------------------------------------------------------------------------
 # Page
-# ---------------------------------------------------------------------------
 requete = st.text_input(
     "Rechercher un polymère",
     key="recherche",
