@@ -885,7 +885,7 @@ def afficher_fiche(cle):
     type_txt = data.get("type", "")
     fam = famille(type_txt)
 
-        morceaux = [
+    morceaux = [
         f'<div class="fiche-acro">{html.escape(cle)}</div>',
         f'<div class="fiche-nom">{html.escape(data["nom"])}</div>',
     ]
