@@ -518,15 +518,6 @@ for _v in polymer_data.values():
     if _f:
         COMPTES[_f] += 1
 
-colonne_espace, colonne_langue = st.columns([5, 1])
-
-with colonne_langue:
-    st.button(
-        "🇬🇧 English" if langue == "fr" else "🇫🇷 Français",
-        on_click=changer_langue,
-        use_container_width=True,
-    )
-
 # Styles
 st.markdown("""
 <style>
@@ -689,6 +680,15 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+colonne_espace, colonne_langue = st.columns([5, 1])
+
+with colonne_langue:
+    st.button(
+        "🇬🇧 English" if langue == "fr" else "🇫🇷 Français",
+        on_click=changer_langue,
+        use_container_width=True,
+    )
 
 # Fonctions utilitaires
 def aller_a(acronyme):
