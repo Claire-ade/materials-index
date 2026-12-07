@@ -459,7 +459,7 @@ THERMIQUE = {
 
 FAMILLES = {
     "amorphe": {"libelle": "Thermoplastiques amorphes", "couleur": "#3B7BD8"},
-    "semi": {"libelle": "Thermoplastiques semi-cristallins, "couleur": "#D9951A"},
+    "semi": {"libelle": "Thermoplastiques semi-cristallins", "couleur": "#D9951A"},
     "thermodur": {"libelle": "Thermodurcissables", "couleur": "#D4503F"},
     "mixte": {"libelle": "Mélanges et TPE", "couleur": "#8B5CD6"},
     "autre": {"libelle": "Monomères et durcisseurs", "couleur": "#7B8794"},
