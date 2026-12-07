@@ -548,9 +548,9 @@ st.markdown("""
     max-width: 36rem;
     font-size: 1.1rem;
     opacity: .75;
-    margin: 0 0 1.1rem;
+    margin: 0 0 0.35rem;
 }
-.hero-chaine { display: block; width: 100%; max-width: 616px; height: auto; margin: 0 0 1.4rem; }
+.hero-chaine { display: block; width: 100%; max-width: 616px; height: auto; margin: 0 0 0.35rem; }
 .hero-chaine .chaine { stroke: currentColor; opacity: .35; }
 .hero-chaine path.motif { stroke: var(--accent); }
 .hero-chaine text.motif { fill: var(--accent); }
