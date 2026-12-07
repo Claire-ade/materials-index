@@ -972,20 +972,23 @@ requete = st.text_input(
 saisie = requete.strip()
 cle = INDEX_CASSE.get(saisie.upper())
 
-# Contour de la couleur d'accent quand l'acronyme est reconnu
-if cle:
-    st.markdown(
-        """
-        <style>
-        div[data-testid="stTextInput"] div[data-baseweb="input"],
-        div[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within {
-            border-color: #198754 !important;
-            box-shadow: 0 0 0 3px rgba(25, 135, 84, .20) !important;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+couleur_bordure = "#198754" if cle else "var(--trait)"
+
+st.markdown(
+    f"""
+    <style>
+    div[data-testid="stTextInput"] div[data-baseweb="input"] {{
+        border: 1.5px solid {couleur_bordure} !important;
+        box-shadow: none !important;
+    }}
+    div[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within {{
+        border: 1.5px solid {couleur_bordure} !important;
+        box-shadow: 0 0 0 3px rgba(25, 135, 84, .20) !important;
+    }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 st.markdown('<div class="etiquette">Essayez avec</div>', unsafe_allow_html=True)
 puces([a for a in COURANTS if a in polymer_data], "courants")
