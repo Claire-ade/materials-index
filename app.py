@@ -524,7 +524,7 @@ st.markdown("""
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap');
 
 :root {
-    --accent: #0F8B8D;
+    --accent: #198754;
     --trait: rgba(128, 128, 128, .30);
     --fond-doux: rgba(128, 128, 128, .07);
     --titres: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
@@ -975,8 +975,15 @@ cle = INDEX_CASSE.get(saisie.upper())
 # Contour de la couleur d'accent quand l'acronyme est reconnu
 if cle:
     st.markdown(
-        "<style>div[data-testid='stTextInput'] div[data-baseweb='input']"
-        "{border-color: var(--accent) !important;}</style>",
+        """
+        <style>
+        div[data-testid="stTextInput"] div[data-baseweb="input"],
+        div[data-testid="stTextInput"] div[data-baseweb="input"]:focus-within {
+            border-color: #198754 !important;
+            box-shadow: 0 0 0 3px rgba(25, 135, 84, .20) !important;
+        }
+        </style>
+        """,
         unsafe_allow_html=True,
     )
 
